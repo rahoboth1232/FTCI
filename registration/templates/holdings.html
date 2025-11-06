@@ -1,0 +1,316 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holdings</title>
+
+<!-- CSS -->
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    font-family: 'Poppins', sans-serif;
+    background: #fff;
+    color: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 30px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.card {
+    width: 100%;
+    max-width: 900px;
+    background: #5996b9ff;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    padding: 40px;
+    animation: fadeIn 0.8s ease;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(0,0,0,0.2);
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+}
+.header h2 { font-size: 1.6rem; font-weight: 700; color: #000; }
+.total { font-size: 1.5rem; font-weight: 700; color: #000; }
+.account-list { list-style: none; }
+.account-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.2);
+    transition: background 0.3s;
+}
+.account-item:hover { background: rgba(255,255,255,0.2); }
+.account-name {
+    font-size: 1rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.account-name svg {
+    width: 18px;
+    height: 18px;
+}
+.amount-input {
+    width: 160px;
+    text-align: right;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border: none;
+    background: transparent;
+    outline: none;
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+}
+.amount-input:focus {
+    border-color: #000;
+    background: rgba(255,255,255,0.3);
+}
+@media(max-width:600px) {
+    .card { padding: 25px; }
+    .header h2 { font-size: 1.3rem; }
+    .total { font-size: 1.2rem; }
+    .amount-input { width: 110px; font-size: 1rem; }
+}
+.account-link{
+  color: #000;
+}
+.custom-alert {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  background: #fff;
+  color: #222;
+  font-family: 'Poppins', sans-serif;
+  width: 400px;
+  height: 30vh; /* around 15% of viewport height */
+  max-width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  z-index: 9999;
+  text-align: center;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.custom-alert.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Title (if any) */
+.custom-alert h3 {
+  margin-bottom: 6px;
+  font-size: 17px;
+  color: #d9534f;
+}
+
+/* Message text */
+.custom-alert p {
+  margin-bottom: 12px;
+  font-size: 20px;
+  color: #333;
+}
+
+/* OK button */
+.custom-alert button {
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.25s ease;
+  margin-top: 13px;
+}
+
+
+.custom-alert button:hover {
+  background: #0056b3;
+}
+
+/* ===== Overlay (dimmed background) ===== */
+.alert-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 9998;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.alert-overlay.show {
+  opacity: 1;
+}
+
+</style>
+</head>
+
+<body>
+  <div class="top-nav">
+    <div class="top-nav-container">
+        <div class="nav-left">
+            <!-- Logo -->
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 50" width="160" height="50">
+                    <style>
+                        .text {
+                            fill: #207aadff;
+                            font-family: 'Montserrat', Arial, sans-serif;
+                            font-weight: 800;
+                            font-size: 36px;
+                            letter-spacing: 2px;
+                        }
+                    </style>
+                    <text x="0" y="38" class="text">FTCI</text>
+                </svg>
+            </div>
+
+         
+            <nav class="main-nav">
+                <a href="#" class="active erbtn">All accounts</a>
+                <a href="#" class="erbtn">Personal Advisor Services</a>
+                <a href="#" class="erbtn">Employer plans</a>
+            </nav>
+     
+<div class="nav-container ">
+    <a href="#" class="nav-item erbtn">
+        <svg viewBox="0 0 24 24">
+            <circle cx="10.5" cy="10.5" r="7.5"></circle>
+            <line x1="21" y1="21" x2="15.8" y2="15.8"></line>
+        </svg>
+        <span>Search</span>
+    </a>
+
+    <a href="#" class="nav-item erbtn">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <text x="12" y="16" font-size="12" text-anchor="middle" fill="none" stroke="#000" stroke-width="0.5">?</text>
+        </svg>
+        <span>Support</span>
+    </a>
+
+    <a href="{% url 'messages' %}" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2" ry="2"></rect>
+            <polyline points="3,7 12,13 21,7"></polyline>
+        </svg>
+        <div class="badge"></div>
+        <span>Messages</span>
+    </a>
+
+    <a href="#" class="nav-item  erbtn" >
+        <svg viewBox="0 0 24 24">
+            <rect x="6" y="4" width="12" height="16" rx="1"></rect>
+            <line x1="6" y1="8" x2="18" y2="8"></line>
+        </svg>
+        <span>Documents</span>
+    </a>
+
+    <a href="{% url 'get_profile' request.user.id %}" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+        </svg>
+        <span>Profile</span>
+    </a>
+
+    <a href="{% url 'login' %}" class="logout-btn">Logout</a>
+</div>
+        </div>
+    </div>
+</div>
+<div class="secondary-nav">
+  <div class="secondary-nav-container">
+    <nav>
+      <a class="erbtn " href="{% url 'dashboard' %}">Dashboard</a>
+      <a class="erbtn " href="#">Balances</a>
+      <a class="erbtn" href="{% url 'holdings' %}">Holdings</a>
+      <a class="erbtn" href="{% url 'transactions' %}">Activity</a>
+      <a class="erbtn" href="#">Performance</a>
+    </nav>
+
+    <button class="auto-investments-btn">
+      <img class="abtn erbtn" src="/myproject/wp-content/uploads/2025/09/t3.png" alt="">
+      Automatic investments
+    </button>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+
+
+<!-- MAIN CONTENT -->
+<h1>Holdings</h1>
+<div class="card">
+  <div class="header">
+    <h2>Self-managed accounts</h2>
+    <div class="total" id="total">{{ total|floatformat:2 }}</div>
+  </div>
+
+  <ul class="account-list">
+    {% for account in accounts %}
+    <li class="account-item">
+      <span class="account-name">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" width="18" height="18">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 9l-7 7-3-3"/>
+        </svg>
+      <a href="{% url 'portfolio' %}" class="account-link"
+   onclick="return checkAccess('{{ account.account_type }}')">
+    {{ account.name }} - {{ account.account_type }} - {{ account.account_number }}
+</a>
+      </span>
+      <p class="amount-input">{{ account.amount }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<!-- LOCAL SCRIPT -->
+<script>
+function checkAccess(accountType) {
+  const type = accountType.trim().toLowerCase();
+  if (type === "brokerage account") {
+    return true; // ✅ allow navigation
+  } else {
+    alert("You cannot check it out");
+    return false;
+  }
+}
+</script>
+
+<!-- ✅ external JS at bottom -->
+<script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>

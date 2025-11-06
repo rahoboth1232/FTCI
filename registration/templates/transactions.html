@@ -1,0 +1,345 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FTCI Transactions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f9fafb;
+      margin: 0;
+      padding: 40px;
+    }
+
+    .top-nav {
+      border-bottom: 1px solid rgb(232, 233, 233);
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .top-nav-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .logo {
+      color: #207aad;
+      font-weight: 700;
+      font-size: 24px;
+      font-family: Arial, sans-serif;
+      padding-right: 16px;
+      border-right: 2px solid rgb(232, 233, 233);
+      text-decoration: none;
+    }
+
+    .main-nav {
+      display: flex;
+      gap: 32px;
+    }
+
+    .main-nav a {
+      text-decoration: none;
+      color: #666666;
+      font-size: 13px;
+      font-weight: 400;
+      padding: 25px 0px;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      color: rgb(4, 5, 5);
+      font-size: 0.875rem !important;
+    }
+
+    .main-nav a.active {
+      border-bottom-color: #207aad;
+      color: #207aad;
+      font-weight: 500;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      background: #207aad;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: #1a6b8f;
+    }
+    h1 {
+      color: #207aad;
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 30px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+    th {
+      background: #207aad;
+      color: white;
+    }
+    tr:hover {
+      background: #f0f6fc;
+    }
+    .form-container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      margin-top: 40px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: #207aad;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1a659e;
+    }
+ .custom-alert {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  background: #fff;
+  color: #222;
+  font-family: 'Poppins', sans-serif;
+  width: 400px;
+  height: 30vh; /* around 15% of viewport height */
+  max-width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  z-index: 9999;
+  text-align: center;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.custom-alert.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Title (if any) */
+.custom-alert h3 {
+  margin-bottom: 6px;
+  font-size: 17px;
+  color: #d9534f;
+}
+
+/* Message text */
+.custom-alert p {
+  margin-bottom: 12px;
+  font-size: 20px;
+  color: #333;
+}
+
+/* OK button */
+.custom-alert button {
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.25s ease;
+  margin-top: 13px;
+}
+
+
+.custom-alert button:hover {
+  background: #0056b3;
+}
+
+/* ===== Overlay (dimmed background) ===== */
+.alert-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 9998;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.alert-overlay.show {
+  opacity: 1;
+}
+
+  </style>
+</head>
+<body>
+ <div class="top-nav">
+    <div class="top-nav-container">
+        <div class="nav-left">
+            <!-- Logo -->
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 50" width="160" height="50">
+                    <style>
+                        .text {
+                            fill: #207aadff;
+                            font-family: 'Montserrat', Arial, sans-serif;
+                            font-weight: 800;
+                            font-size: 36px;
+                            letter-spacing: 2px;
+                        }
+                    </style>
+                    <text x="0" y="38" class="text">FTCI</text>
+                </svg>
+            </div>
+
+         
+            <nav class="main-nav">
+                <a href="#" class="active erbtn">All accounts</a>
+                <a href="#" class="erbtn">Personal Advisor Services</a>
+                <a href="#" class="erbtn">Employer plans</a>
+            </nav>
+     
+<div class="nav-container ">
+    <a href="#" class="nav-item erbtn">
+        <svg viewBox="0 0 24 24">
+            <circle cx="10.5" cy="10.5" r="7.5"></circle>
+            <line x1="21" y1="21" x2="15.8" y2="15.8"></line>
+        </svg>
+        <span>Search</span>
+    </a>
+
+    <a href="#" class="nav-item erbtn">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <text x="12" y="16" font-size="12" text-anchor="middle" fill="none" stroke="#000" stroke-width="0.5">?</text>
+        </svg>
+        <span>Support</span>
+    </a>
+
+    <a href="{% url 'messages' %}" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2" ry="2"></rect>
+            <polyline points="3,7 12,13 21,7"></polyline>
+        </svg>
+        <div class="badge"></div>
+        <span>Messages</span>
+    </a>
+
+    <a href="#" class="nav-item  erbtn" >
+        <svg viewBox="0 0 24 24">
+            <rect x="6" y="4" width="12" height="16" rx="1"></rect>
+            <line x1="6" y1="8" x2="18" y2="8"></line>
+        </svg>
+        <span>Documents</span>
+    </a>
+
+    <a href="{% url 'get_profile' request.user.id %}" class="nav-item">
+        <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c0-4 4-6 8-6s8 2 8 6"></path>
+        </svg>
+        <span>Profile</span>
+    </a>
+
+    <a href="{% url 'login' %}" class="logout-btn">Logout</a>
+</div>
+        </div>
+    </div>
+</div>
+<div class="secondary-nav">
+  <div class="secondary-nav-container">
+    <nav>
+      <a class="erbtn " href="{% url 'dashboard' %}">Dashboard</a>
+      <a class="erbtn " href="#">Balances</a>
+      <a class="erbtn" href="{% url 'holdings' %}">Holdings</a>
+      <a class="erbtn" href="{% url 'transactions' %}">Activity</a>
+      <a class="erbtn" href="#">Performance</a>
+    </nav>
+
+    <button class="auto-investments-btn">
+      <img class="abtn erbtn" src="/myproject/wp-content/uploads/2025/09/t3.png" alt="">
+      Automatic investments
+    </button>
+  </div>
+</div>
+
+<h1>Your Transactions</h1>
+ 
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Type</th>
+      <th>Symbol</th>
+      <th>Quantity</th>
+      <th>Price/Share</th>
+      <th>Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in transactions %}
+    <tr>
+      <td>{{ t.date|date:"Y-m-d H:i" }}</td>
+      <td>{{ t.get_transaction_type_display }}</td>
+      <td>{{ t.stock_symbol|default:"—" }}</td>
+      <td>{{ t.quantity|default:"—" }}</td>
+      <td>{{ t.price_per_share|default:"—" }}</td>
+      <td>{{ t.amount|floatformat:2 }}</td>
+
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="text-align:center;">No transactions yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<script src="{% static 'js/main.js' %}"></script>
+
+</body>
+</html>

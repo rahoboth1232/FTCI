@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Compose</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+        }
+
+        /* Center Page Wrapper */
+        .container {
+            width: 100%;
+            max-width: 500px;
+            margin: 60px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Form Styling */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input, textarea {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #aaa;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: none;
+            height: 120px;
+        }
+
+        button {
+            background: black;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #333;
+        }
+
+        /* ===== Popup Alert ===== */
+        .custom-alert {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            background: #fff;
+            width: 380px;
+            height: 15vh;
+            max-width: 90%;
+            padding: 20px;
+            border-radius: 14px;
+            display: none; /* ✅ hidden initially */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 9999;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        }
+
+        .custom-alert.show {
+            display: flex;
+            animation: pop .25s ease-out;
+        }
+
+        @keyframes pop {
+            from { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .alert-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.35);
+            z-index: 9998;
+            display: none; /* ✅ hide overlay initially */
+        }
+
+        .alert-overlay.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Compose Message</h2>
+
+    <form id="composeForm">
+        <input type="text" name="to" placeholder="To" required>
+        <input type="text" name="subject" placeholder="Subject" required>
+        <textarea name="body" placeholder="Write your message..." required></textarea>
+
+        <button type="submit">Send</button>
+    </form>
+</div>
+
+<!-- ✅ Popup Alert -->
+<div class="alert-overlay"></div>
+<div class="custom-alert">
+    <p id="alertText"></p>
+    <button onclick="closeAlert()">OK</button>
+</div>
+
+<script>
+document.getElementById("composeForm").addEventListener("submit", function (e) {
+    e.preventDefault(); 
+
+    showAlert("Message sent successfully ✅");
+});
+
+function showAlert(msg) {
+    document.getElementById("alertText").innerHTML = msg;
+
+    document.querySelector(".custom-alert").classList.add("show");
+    document.querySelector(".alert-overlay").classList.add("show");
+}
+
+function closeAlert() {
+    document.querySelector(".custom-alert").classList.remove("show");
+    document.querySelector(".alert-overlay").classList.remove("show");
+
+    // Redirect after closing popup
+    window.location.href = "{% url 'messages' %}";
+}
+</script>
+
+</body>
+</html>

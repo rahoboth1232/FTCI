@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Buy Stock</title>
+    <style>
+        body { font-family: Arial; padding: 40px; background: #fafafa; }
+        form { background: white; padding: 20px; width: 350px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
+        input, button { width: 100%; padding: 10px; margin-top: 12px; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #005fcc; }
+        .error { color: red; margin-top: 10px; }
+        a { display: inline-block; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<h2>Buy Stock</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    <input type="text" name="symbol" placeholder="Stock Symbol (e.g., TCS, TSLA, INFY)" required>
+    <input type="number" step="1" name="quantity" placeholder="Quantity" required>
+
+    <button type="submit">Buy</button>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+</form>
+
+<a href="{% url 'portfolio' %}">⬅ Back to Portfolio</a>
+
+</body>
+</html>
