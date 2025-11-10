@@ -14,83 +14,7 @@
       padding: 40px;
     }
 
-    .top-nav {
-      border-bottom: 1px solid rgb(232, 233, 233);
-      background: #fff;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    }
-
-    .top-nav-container {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 0 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 70px;
-    }
-
-    .nav-left {
-      display: flex;
-      align-items: center;
-      gap: 32px;
-    }
-
-    .logo {
-      color: #207aad;
-      font-weight: 700;
-      font-size: 24px;
-      font-family: Arial, sans-serif;
-      padding-right: 16px;
-      border-right: 2px solid rgb(232, 233, 233);
-      text-decoration: none;
-    }
-
-    .main-nav {
-      display: flex;
-      gap: 32px;
-    }
-
-    .main-nav a {
-      text-decoration: none;
-      color: #666666;
-      font-size: 13px;
-      font-weight: 400;
-      padding: 25px 0px;
-      border-bottom: 3px solid transparent;
-      transition: all 0.2s;
-      color: rgb(4, 5, 5);
-      font-size: 0.875rem !important;
-    }
-
-    .main-nav a.active {
-      border-bottom-color: #207aad;
-      color: #207aad;
-      font-weight: 500;
-    }
-
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .back-btn {
-      background: #207aad;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 10px 20px;
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      transition: background 0.2s;
-      cursor: pointer;
-    }
-
-    .back-btn:hover {
-      background: #1a6b8f;
-    }
+  
     h1 {
       color: #207aad;
       text-align: center;
@@ -225,16 +149,7 @@
         <div class="nav-left">
             <!-- Logo -->
             <div class="logo">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 50" width="160" height="50">
-                    <style>
-                        .text {
-                            fill: #207aadff;
-                            font-family: 'Montserrat', Arial, sans-serif;
-                            font-weight: 800;
-                            font-size: 36px;
-                            letter-spacing: 2px;
-                        }
-                    </style>
+                
                     <text x="0" y="38" class="text">FTCI</text>
                 </svg>
             </div>
@@ -303,10 +218,9 @@
       <a class="erbtn" href="#">Performance</a>
     </nav>
 
-    <button class="auto-investments-btn">
-      <img class="abtn erbtn" src="/myproject/wp-content/uploads/2025/09/t3.png" alt="">
-      Automatic investments
-    </button>
+    <a href="#" class="auto-investments-btn abtn erbtn">
+    Automatic investments
+</a>
   </div>
 </div>
 
@@ -332,7 +246,7 @@
       <td>{{ t.quantity|default:"—" }}</td>
       <td>{{ t.price_per_share|default:"—" }}</td>
       <td>{{ t.amount|floatformat:2 }}</td>
-
+      
     </tr>
     {% empty %}
     <tr><td colspan="7" style="text-align:center;">No transactions yet.</td></tr>

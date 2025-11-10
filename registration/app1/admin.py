@@ -1,7 +1,8 @@
 
 # Register your models here.
 from django.contrib import admin
-from .models import UserProfile, Transaction
+from .models import UserProfile, Transaction,Stock
+
 
 
 
@@ -37,17 +38,13 @@ class UserProfileAdminForm(forms.ModelForm):
         model = UserProfile
         fields = '__all__'
 
-    
     def clean_mobile(self):
         mobile = self.cleaned_data.get('mobile')
         
         import re
-
-        pattern = r'^\+?[\d\s\-]{10,15}$'
-
+        pattern = r'^\+?[\d\s\-\(\)]{10,15}$'
         if not re.match(pattern, mobile):
-            raise ValidationError("Enter a valid phone number (e.g. ‪+1 212-555-1234‬ or 9876543210).")
-        
+            raise ValidationError("Enter a valid phone number (e.g. +1 (212) 555-1234 or 9876543210).")
         return mobile
 
     def clean_ssn(self):
@@ -82,3 +79,8 @@ class MessageAdmin(admin.ModelAdmin):
     search_fields = ('title', 'body', 'user__username')
     ordering = ('-date',)
 
+@admin.register(Stock)
+class StockAdmin(admin.ModelAdmin):
+    list_display = ("company_name", "symbol", "quantity", "user")
+    search_fields = ("company_name", "symbol")
+    list_filter = ("user",)

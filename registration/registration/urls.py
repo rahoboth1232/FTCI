@@ -37,7 +37,9 @@ urlpatterns = [
      path('messages/', views.message_list, name='messages'),
     path('messages/<int:pk>/', views.message_detail, name='message_detail'),
     path('compose/', views.compose_page, name='compose'),
-] 
+    path("api/price/<str:symbol>/", views.price_api, name="price_api"),
+]
+ 
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

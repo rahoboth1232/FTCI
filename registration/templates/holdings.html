@@ -171,6 +171,17 @@ h1 {
   opacity: 1;
 }
 
+.auto-investments-btn {
+  margin-left: 50px;
+}
+.account-disabled {
+  pointer-events: none;
+  color: #000;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+
 </style>
 </head>
 
@@ -257,11 +268,9 @@ h1 {
       <a class="erbtn" href="{% url 'transactions' %}">Activity</a>
       <a class="erbtn" href="#">Performance</a>
     </nav>
-
-    <button class="auto-investments-btn">
-      <img class="abtn erbtn" src="/myproject/wp-content/uploads/2025/09/t3.png" alt="">
-      Automatic investments
-    </button>
+  <a href="#" class="auto-investments-btn abtn erbtn">
+    Automatic investments
+</a>
   </div>
 </div>
 
@@ -285,17 +294,26 @@ h1 {
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M19 9l-7 7-3-3"/>
         </svg>
-      <a href="{% url 'portfolio' %}" class="account-link"
-   onclick="return checkAccess('{{ account.account_type }}')">
-    {{ account.name }} - {{ account.account_type }} - {{ account.account_number }}
-</a>
+
+        {% if account.account_type == "Brokerage Account" %}
+            <!-- ✅ Clickable only for Brokerage Account -->
+            <a href="{% url 'portfolio' %}" class="account-link">
+                {{ account.name }} - {{ account.account_type }} - {{ account.account_number }}
+            </a>
+        {% else %}
+            <!-- ❌ Not clickable for other accounts -->
+            <span class="account-link account-disabled">
+                {{ account.name }} - {{ account.account_type }} - {{ account.account_number }}
+            </span>
+        {% endif %}
       </span>
+
       <p class="amount-input">{{ account.amount }}</p>
     </li>
     {% endfor %}
-  </ul>
-</div>
+</ul>
 
+</div>
 <!-- LOCAL SCRIPT -->
 <script>
 function checkAccess(accountType) {

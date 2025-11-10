@@ -1,34 +1,724 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Buy Stock</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy Stock - Modern Trading</title>
     <style>
-        body { font-family: Arial; padding: 40px; background: #fafafa; }
-        form { background: white; padding: 20px; width: 350px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
-        input, button { width: 100%; padding: 10px; margin-top: 12px; }
-        button { background: #007bff; color: white; border: none; cursor: pointer; }
-        button:hover { background: #005fcc; }
-        .error { color: red; margin-top: 10px; }
-        a { display: inline-block; margin-top: 20px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f8fafc;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Subtle background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(37, 99, 235, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #3b82f6;
+            text-decoration: none;
+            margin-bottom: 32px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .back-link:hover {
+            background: #eff6ff;
+            transform: translateX(-5px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e5e7eb;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #3b82f6, #2563eb, #1d4ed8);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .icon-circle {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                transform: scale(1); 
+                box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3); 
+            }
+            50% { 
+                transform: scale(1.05); 
+                box-shadow: 0 12px 48px rgba(59, 130, 246, 0.5); 
+            }
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #1e293b;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: #f9fafb;
+            color: #1e293b;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            background: white;
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .stock-preview {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 2px solid #bfdbfe;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .stock-preview.active {
+            display: block;
+            animation: slideDown 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .preview-item {
+            text-align: center;
+        }
+
+        .preview-label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .preview-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .preview-value.large {
+            font-size: 32px;
+            color: #10b981;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #bfdbfe;
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .error-box, .success-box {
+            padding: 16px 20px;
+            border-radius: 14px;
+            margin-top: 24px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: shake 0.4s ease;
+        }
+
+        .error-box {
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            color: #dc2626;
+        }
+
+        .success-box {
+            background: #f0fdf4;
+            border: 2px solid #bbf7d0;
+            color: #16a34a;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Stock Cards Section */
+        .stocks-section h2 {
+            color: #1e293b;
+            font-size: 24px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .stock-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .stock-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stock-card:hover {
+            transform: translateY(-6px);
+            border-color: #3b82f6;
+            box-shadow: 0 16px 48px rgba(59, 130, 246, 0.15);
+        }
+
+        .stock-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stock-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stock-symbol {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            letter-spacing: -0.5px;
+        }
+
+        .stock-price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 12px;
+        }
+
+        .quick-buy-btn {
+            width: 100%;
+            margin-top: 16px;
+            padding: 12px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .quick-buy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .loading-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 48px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .market-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .stat-value.green {
+            color: #10b981;
+        }
+
+        .stat-value.blue {
+            color: #3b82f6;
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 32px 24px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .preview-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .market-stats {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
 
-<h2>Buy Stock</h2>
+<div class="container">
+    <a href="{% url 'portfolio' %}" class="back-link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Portfolio
+    </a>
 
-<form method="POST">
-    {% csrf_token %}
-    <input type="text" name="symbol" placeholder="Stock Symbol (e.g., TCS, TSLA, INFY)" required>
-    <input type="number" step="1" name="quantity" placeholder="Quantity" required>
 
-    <button type="submit">Buy</button>
 
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% endif %}
-</form>
+    <div class="main-grid">
+<div class="stocks-section">
+            <h2>🔥 Trending Stocks</h2>
+            
+            <div class="market-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Markets</div>
+                    <div class="stat-value green">Open</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Volume</div>
+                    <div class="stat-value blue">High</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Activity</div>
+                    <div class="stat-value blue">Active</div>
+                </div>
+            </div>
 
-<a href="{% url 'portfolio' %}">⬅ Back to Portfolio</a>
+            <div class="stock-cards" id="stockCards">
+                <div class="loading-card">
+                    <div class="loading-spinner" style="width: 48px; height: 48px; border-width: 3px;"></div>
+                    <p style="margin-top: 20px; font-size: 15px;">Loading market data...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card">
+            <div class="header">
+                <div class="icon-circle">📈</div>
+                <h1>Trade Stocks</h1>
+                <p class="subtitle">Invest in your financial future</p>
+            </div>
+
+            <form method="POST" id="buyStockForm">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="symbol">Stock Symbol</label>
+                    <input 
+                        type="text" 
+                        id="symbol"
+                        name="symbol" 
+                        placeholder="Enter ticker (e.g., AAPL, TSLA)" 
+                        required
+                        autocomplete="off"
+                        style="text-transform: uppercase;">
+                    <p class="input-hint">Search for any stock by its ticker symbol</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input 
+                        type="number" 
+                        id="quantity"
+                        name="quantity" 
+                        placeholder="Number of shares" 
+                        min="1"
+                        step="1"
+                        required>
+                    <p class="input-hint">Minimum investment: 1 share</p>
+                </div>
+
+                <div class="stock-preview" id="stockPreview">
+                    <div class="preview-grid">
+                        <div class="preview-item">
+                            <div class="preview-label">Current Price</div>
+                            <div class="preview-value" id="currentPrice">
+                                <span class="loading-spinner"></span>
+                            </div>
+                        </div>
+                        <div class="preview-item">
+                            <div class="preview-label">Stock Symbol</div>
+                            <div class="preview-value" id="stockName" style="font-size: 16px;">—</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #bfdbfe;">
+                        <div class="preview-label">Total Investment</div>
+                        <div class="preview-value large" id="previewValue">₹0.00</div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        🚀 Execute Trade
+                    </button>
+                    <button type="reset" class="btn-secondary">
+                        Reset
+                    </button>
+                </div>
+
+                {% if error %}
+                    <div class="error-box">
+                        <span style="font-size: 18px;">⚠</span>
+                        <span>{{ error }}</span>
+                    </div>
+                {% endif %}
+
+                {% if success %}
+                    <div class="success-box">
+                        <span style="font-size: 18px;">✓</span>
+                        <span>{{ success }}</span>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+
+        <!-- Stock Cards Section -->
+        
+    </div>
+</div>
+
+<script>
+const symbolInput = document.getElementById('symbol');
+const quantityInput = document.getElementById('quantity');
+const stockPreview = document.getElementById('stockPreview');
+const currentPriceEl = document.getElementById('currentPrice');
+const stockNameEl = document.getElementById('stockName');
+const previewValue = document.getElementById('previewValue');
+const submitBtn = document.getElementById('submitBtn');
+const stockCardsContainer = document.getElementById('stockCards');
+
+let fetchTimeout = null;
+
+symbolInput.addEventListener('input', () => {
+    symbolInput.value = symbolInput.value.toUpperCase();
+    schedulePreviewUpdate();
+});
+quantityInput.addEventListener('input', schedulePreviewUpdate);
+
+function schedulePreviewUpdate() {
+    clearTimeout(fetchTimeout);
+    fetchTimeout = setTimeout(updatePreview, 400);
+}
+
+async function fetchStockPrice(symbol) {
+    try {
+        const response = await fetch(`/api/price/${symbol}/`);
+        if (!response.ok) return null;
+        return await response.json();
+    } catch {
+        return null;
+    }
+}
+
+async function updatePreview() {
+    const symbol = symbolInput.value.trim();
+    const qty = Number(quantityInput.value);
+
+    if (!symbol || !qty || qty < 1) {
+        stockPreview.classList.remove('active');
+        submitBtn.disabled = false;
+        return;
+    }
+
+    stockPreview.classList.add('active');
+    submitBtn.disabled = true;
+    currentPriceEl.innerHTML = '<span class="loading-spinner"></span>';
+    stockNameEl.textContent = '—';
+    previewValue.textContent = '…';
+
+    const data = await fetchStockPrice(symbol);
+    if (!data || !data.price) {
+        currentPriceEl.textContent = 'Not Found';
+        stockNameEl.textContent = symbol;
+        previewValue.textContent = '—';
+        submitBtn.disabled = true;
+        return;
+    }
+
+    const price = Number(data.price);
+    currentPriceEl.textContent = `₹${price.toFixed(2)}`;
+    stockNameEl.textContent = data.symbol || symbol;
+    previewValue.textContent = `₹${(price * qty).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+
+    submitBtn.disabled = false;
+}
+
+function quickBuy(symbol) {
+    symbolInput.value = symbol.toUpperCase();
+    quantityInput.value = 1;
+    updatePreview();
+    symbolInput.focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function loadPopularStocks() {
+    const symbols = ['AAPL', 'GOOGL', 'MSFT', 'TSLA', 'AMZN', 'TCS.NS', 'INFY.NS', 'RELIANCE.NS'];
+    stockCardsContainer.innerHTML = '';
+
+    for (const symbol of symbols) {
+        const data = await fetchStockPrice(symbol);
+        if (!data || !data.price) continue;
+
+        const price = Number(data.price).toFixed(2);
+        const card = document.createElement('div');
+        card.className = 'stock-card';
+        card.innerHTML = `
+            <div class="stock-card-header">
+                <div class="stock-symbol">${symbol}</div>
+                <div class="stock-symbol">${data.change}</div>
+            </div>
+            <div class="stock-price">₹${price}</div>
+            <button class="quick-buy-btn" onclick="quickBuy('${symbol}')">⚡ Quick Buy</button>
+        `;
+        stockCardsContainer.appendChild(card);
+    }
+}
+loadPopularStocks();
+
+document.getElementById('buyStockForm').addEventListener('reset', () => {
+    stockPreview.classList.remove('active');
+    submitBtn.disabled = false;
+});
+
+document.getElementById('buyStockForm').addEventListener('submit', () => {
+    submitBtn.innerHTML = '⏳ Processing Trade...';
+    submitBtn.disabled = true;
+});
+</script>
 
 </body>
 </html>

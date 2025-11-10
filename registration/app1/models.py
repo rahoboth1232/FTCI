@@ -4,8 +4,8 @@ from django.contrib.auth.models import User
 from django.core.validators import RegexValidator, EmailValidator
 
 mobile_validator = RegexValidator(
-    regex=r'^\+?\d[\d\s\-]{9,14}$',
-    message="Enter a valid phone number (you can include +, spaces, or hyphens)."
+    regex=r'^\(\d{3}\)-\d{3}-\d{4}$',
+    message="Phone number must be in the format (123)-456-7890"
 )
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -45,7 +45,7 @@ class Account(models.Model):
     amount = models.DecimalField(max_digits=15, decimal_places=2, default=0)
 
     def __str__(self):
-        return f"{self.name} - {self.account_type}"
+        return f"{self.name} - {self.account_type} - {self.amount}"
 
 
  
@@ -111,6 +111,6 @@ class Stock(models.Model):
     symbol = models.CharField(max_length=10)
     quantity = models.PositiveIntegerField(default=0)
     account = models.ForeignKey('Account', on_delete=models.CASCADE, null=True, blank=True)
-    def _str_(self):
+    def __str__(self):
         return f"{self.company_name} ({self.symbol}) - {self.quantity}"
     

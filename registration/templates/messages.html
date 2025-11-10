@@ -24,11 +24,7 @@
       align-items: center;
       justify-content: space-between;
     }
-    header .logo {
-      font-size: 22px;
-      font-weight: 700;
-      color: #b8142b;
-    }
+    
     nav a {
       margin: 0 12px;
       text-decoration: none;
@@ -92,6 +88,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
+      border: 2px ;
     }
     th, td {
       text-align: left;
@@ -208,10 +205,13 @@
   <div class="top-nav-container">
     <div class="nav-left">
       <div class="logo">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 50" width="160" height="50">
+        <!-- <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 50" width="160" height="50">
           <style>.text{fill:#207aadff;font-family:'Montserrat',Arial,sans-serif;font-weight:800;font-size:36px;letter-spacing:2px;}</style>
           <text x="0" y="38" class="text">FTCI</text>
         </svg>
+         -->
+
+                    <text x="0" y="38" class="logo">FTCI</text>  
       </div>
        <nav class="main-nav">
                 <a href="#" class="active erbtn">All accounts</a>
@@ -254,16 +254,15 @@
       <a class="erbtn" href="#">Performance</a>
     </nav>
 
-    <button class="auto-investments-btn">
-      <img class="abtn erbtn" src="/myproject/wp-content/uploads/2025/09/t3.png" alt="">
-      Automatic investments
-    </button>
+     <a href="#" class="auto-investments-btn abtn erbtn">
+    Automatic investments
+</a>
   </div>
 </div>
 
   </style>
 <section class="main-banner">
-  <p><strong>9 unread messages</strong></p>
+  <p><strong>Unread messages</strong></p>
   <h1>Message Center</h1>
 </section>
   {% csrf_token %}

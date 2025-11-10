@@ -72,14 +72,6 @@ def holdings_view(request):
 
 
 
-from .models import Stock
-@login_required(login_url='login')
-def stock_view(request):
-    stocks = Stock.objects.all()
-    total_stocks = sum(s.amount for s in stocks)
-    return render(request, 'stocks.html', {'stocks': stocks, 'total_stocks': total_stocks})
-
-
 @login_required(login_url='login')
 def transactions(request):
     if request.method == 'POST':
@@ -146,7 +138,6 @@ from django.http import JsonResponse
 from decimal import Decimal
 from .models import Stock
 from .utils.prices import get_live_prices
-
 def holdings_api(request):
     stocks = Stock.objects.filter(user=request.user)
     symbols = [s.symbol for s in stocks]
@@ -155,28 +146,78 @@ def holdings_api(request):
     holdings = []
     portfolio_total = Decimal('0')
 
+    # ✅ Calculate total value of all holdings
     for s in stocks:
-        price = prices.get(s.symbol)
-        if price:
-            total = price * s.quantity
+        price_data = prices.get(s.symbol)
+
+        # ✅ Extract price safely
+        if price_data and price_data.get("price"):
+            live_price = Decimal(str(price_data["price"]))
+            total = live_price * Decimal(s.quantity)
             portfolio_total += total
-            total = str(total)
+            total_value = str(total)
         else:
-            total = None
+            live_price = None
+            total_value = None
 
         holdings.append({
             'symbol': s.symbol,
             'quantity': s.quantity,
-            'live_price': str(price) if price else None,
-            'total_value': total,
+            'live_price': str(live_price) if live_price else None,
+            'total_value': total_value,
         })
 
-    # ✅ RETURN AFTER the loop, NOT inside it
+    # ✅ Get Brokerage Account balance
+    account = Account.objects.filter(
+        user=request.user,
+        account_type="Brokerage Account"
+    ).first()
+
+    brokerage_balance = account.amount if account else Decimal('0')
+
+    # ✅ Net Portfolio = brokerage - total invested
+    net_portfolio_value = brokerage_balance - portfolio_total
+
+    # ✅ If insufficient balance
+    if portfolio_total > brokerage_balance:
+        return JsonResponse({
+            'error': 'Account is not sufficient',
+            'holdings': holdings,
+            'portfolio_total': str(portfolio_total),
+            'brokerage_balance': str(brokerage_balance),
+            'raw_total': "0"
+        })
+
+    # ✅ Normal response
     return JsonResponse({
         'holdings': holdings,
-        'portfolio_total': str(portfolio_total)
+        'raw_total': str(net_portfolio_value),
+        'portfolio_total': str(portfolio_total),
+        'brokerage_balance': str(brokerage_balance),
     })
 
+
+
+
+
+
+
+def price_api(request, symbol):
+    # Always fetch data as list input
+    prices = get_live_prices([symbol])
+
+    # THIS is the dict with price info
+    price_data = prices.get(symbol)
+
+    # If no price exists or price is None -> return error
+    if not price_data or price_data.get("price") is None:
+        return JsonResponse({"error": "Invalid or unsupported symbol"}, status=400)
+
+    # Return only the clean float price
+    return JsonResponse({
+        "symbol": symbol,
+        "price": float(price_data["price"])
+    })
 
 
 from django.shortcuts import redirect, render
@@ -189,36 +230,24 @@ from .models import Stock, Transaction, Account
 from .utils.prices import get_live_price
 from django.http import JsonResponse
 
-
-# Buy Stock
 def buy_stock(request):
     if request.method == "POST":
-        symbol = request.POST['symbol'].upper()
-        qty = Decimal(request.POST['quantity'])
-        price = get_live_price(symbol)
+        symbol = request.POST.get('symbol', '').upper()
+        qty = int(request.POST.get('quantity', 0))
 
+        # Get live market price
+        price = get_live_price(symbol)  # Must return float or Decimal
         if price is None:
             return JsonResponse({"error": "Invalid symbol"}, status=400)
 
         total_cost = price * qty
 
-        # ✅ Select ONLY brokerage account
-        account = Account.objects.filter(
-            user=request.user,
-            account_type="Brokerage Account"
-        ).first()
+        # Brokerage account only
+       
+        
+        
 
-        if account is None:
-            return JsonResponse({"error": "No Brokerage Account found"}, status=400)
-
-        if account.amount < total_cost:
-            return JsonResponse({"error": "Insufficient balance"}, status=400)
-
-        # ✅ Deduct balance
-        account.amount -= total_cost
-        account.save()
-
-        # ✅ Save transaction
+        # Save transaction
         Transaction.objects.create(
             user=request.user,
             transaction_type="BUY",
@@ -228,12 +257,18 @@ def buy_stock(request):
             amount=total_cost
         )
 
-        # ✅ Update holdings
+        # Update holding
         stock, created = Stock.objects.get_or_create(
             user=request.user,
             symbol=symbol
         )
-        stock.quantity += qty
+
+        stock.quantity = stock.quantity + qty
+
+        # If new stock, set a placeholder company_name (avoid blank)
+        if created and not stock.company_name:
+            stock.company_name = symbol  
+
         stock.save()
 
         return redirect("portfolio")
@@ -242,6 +277,36 @@ def buy_stock(request):
 
 
 
+import finnhub
+
+client = finnhub.Client(api_key="d45gnf9r01qsugta9ai0d45gnf9r01qsugta9aig")  # <-- use your real key
+
+def get_live_prices(symbols):
+    data = {}
+
+    for symbol in symbols:
+        try:
+            q = client.quote(symbol)  # Live price data
+            p = client.company_profile2(symbol=symbol)  # Company name
+
+            data[symbol] = {
+                "symbol": symbol,
+                "price": q.get("c"),
+                "change": q.get("d"),
+                "percent": q.get("dp"),
+                "high": q.get("h"),
+                "low": q.get("l"),
+                "open": q.get("o"),
+                "prev_close": q.get("pc"),
+                "name": p.get("name", symbol)
+            }
+        except Exception:
+            data[symbol] = None
+
+    return data
+
+
+
 def portfolio(request):
     return render(request, "portfolio.html")
-    
+
